@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if user.is_authenticated %}Dashboard - URL Shortener{% else %}URL Shortener - Fast & Easy{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if user.is_authenticated %}
+<!-- Dashboard Content -->
+<div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Welcome back, {{ user.username }}</h1>
+            <p class="text-gray-500 mt-1 text-lg">Manage your links and view your overall performance.</p>
+        </div>
+        <div class="flex gap-3">
+            <a href="{% url 'home' %}?tab=analytics" class="inline-flex items-center px-4 py-2 border {% if active_tab == 'analytics' or not active_tab %}border-blue-500 text-blue-700 bg-blue-50{% else %}border-gray-300 text-gray-700 bg-white hover:bg-gray-50{% endif %} shadow-sm text-sm font-medium rounded-md focus:outline-none transition">
+                <svg class="-ml-1 mr-2 h-5 w-5 {% if active_tab == 'analytics' or not active_tab %}text-blue-500{% else %}text-gray-400{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                Analytics
+            </a>
+            <a href="{% url 'edit_profile' %}" class="inline-flex items-center px-4 py-2 border {% if active_tab == 'edit_profile' %}border-blue-500 text-blue-700 bg-blue-50{% else %}border-gray-300 text-gray-700 bg-white hover:bg-gray-50{% endif %} shadow-sm text-sm font-medium rounded-md focus:outline-none transition">
+                <svg class="-ml-1 mr-2 h-5 w-5 {% if active_tab == 'edit_profile' %}text-blue-500{% else %}text-gray-400{% endif %}" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" /></svg>
+                Edit Profile
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-center justify-between hover:shadow-md transition">
+            <div>
+                <p class="text-sm font-bold text-gray-500 uppercase tracking-wide">Total Shortened</p>
+                <p class="text-4xl font-black text-gray-900 mt-2">{{ data.url_count|default:"0" }}</p>
+            </div>
+            <div class="bg-blue-100 p-4 rounded-xl text-blue-600">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+            </div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-center justify-between hover:shadow-md transition">
+            <div>
+                <p class="text-sm font-bold text-gray-500 uppercase tracking-wide">Total Engagements</p>
+                <p class="text-4xl font-black text-gray-900 mt-2">{{ data.total_clicks|default:"0" }}</p>
+            </div>
+            <div class="bg-green-100 p-4 rounded-xl text-green-600">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+            </div>
+        </div>
+    </div>
+
+    {% if active_tab == 'analytics' or not active_tab %}
+    <!-- Create Form -->
+    <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl shadow-lg p-1 mb-10 transform transition-all hover:scale-[1.01]">
+        <div class="bg-white rounded-xl p-6 sm:p-8">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Create a New Link</h2>
+            <form action="{% url 'shorten' %}" method="post" class="flex flex-col sm:flex-row items-end gap-4">
+                {% csrf_token %}
+                <div class="flex-grow w-full">
+                    <label for="long_url" class="block text-sm font-medium text-gray-700 mb-1">Destination URL</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                        </div>
+                        <input type="url" name="long_url" id="long_url" placeholder="https://example.com/very/long/path" required class="pl-10 block w-full py-3 border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-gray-50 border">
+                    </div>
+                </div>
+                <button type="submit" class="w-full sm:w-auto bg-blue-600 text-white font-bold py-3 px-8 rounded-lg shadow hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">Shorten URL</button>
+            </form>
+
+            {% if short_url %}
+            <!-- Result Box for Dashboard -->
+            <div class="mt-8 p-6 bg-green-50 rounded-2xl border border-green-200 text-left transition-all animate-fade-in-down relative z-10">
+                <p class="text-sm font-bold text-green-800 uppercase tracking-wider mb-3">Success! Your shortened URL is ready:</p>
+                <div class="flex items-center justify-between bg-white border border-green-300 rounded-xl p-4 shadow-sm hover:shadow-md transition">
+                    <a href="{{ short_url }}" target="_blank" class="text-xl font-bold text-blue-600 hover:text-indigo-600 hover:underline truncate mr-4 transition-colors">
+                        {{ short_url }}
+                    </a>
+                    <button onclick="navigator.clipboard.writeText('{{ short_url }}'); alert('Copied!');" class="p-3 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors focus:outline-none" title="Copy to clipboard">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Links Table -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="px-6 py-5 border-b border-gray-200">
+            <h3 class="text-lg leading-6 font-bold text-gray-900">Your Active Links</h3>
+        </div>
+        
+        {% if data.all_url %}
+        <ul class="divide-y divide-gray-100">
+            {% for url in data.all_url reversed %}
+            <li class="p-6 hover:bg-gray-50 transition-colors flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                <div class="flex-grow overflow-hidden pr-4">
+                    <a href="http://localhost:8000/{{ url.short_key }}" target="_blank" class="text-lg font-bold text-blue-600 hover:text-blue-800 hover:underline block truncate mb-1">
+                        localhost:8000/{{ url.short_key }}
+                    </a>
+                    <p class="text-sm text-gray-500 truncate flex items-center" title="{{url.root_url}}">
+                        <svg class="h-4 w-4 mr-1 flex-shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        {{ url.root_url }}
+                    </p>
+                </div>
+                <div class="flex items-center gap-6 flex-shrink-0">
+                    <div class="text-center">
+                        <p class="text-xs font-semibold text-gray-400 uppercase">Clicks</p>
+                        <p class="text-lg font-black text-gray-800">{{ url.click_count|default:"0" }}</p>
+                    </div>
+                    <a href="{% url 'url_details' url.short_key %}" class="inline-flex items-center px-4 py-2 border border-gray-200 rounded-lg shadow-sm text-sm font-bold text-gray-700 bg-white hover:bg-gray-50 focus:outline-none transition">
+                        Manage
+                    </a>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="text-center py-12 px-4">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 text-gray-400 mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900">No links created yet</h3>
+            <p class="mt-1 text-gray-500">Get started by creating a new short URL above.</p>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Edit Profile Content -->
+    {% if active_tab == 'edit_profile' %}
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8 max-w-2xl mt-6">
+        <h2 class="text-xl font-bold text-gray-900 mb-6">Profile Settings</h2>
+        {% if error %}
+        <div class="mb-6 bg-red-50 border-l-4 border-red-500 p-4">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" /></svg>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm text-red-700 font-medium">{{ error }}</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        <form action="{% url 'edit_profile' %}" method="post" class="space-y-6">
+            {% csrf_token %}
+            <div>
+                <label for="username" class="block text-sm font-medium text-gray-700">Username</label>
+                <div class="mt-1">
+                    <input type="text" name="username" id="username" value="{{ user.username }}" class="block w-full py-3 px-4 border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 border bg-gray-50">
+                </div>
+            </div>
+            <div>
+                <label for="email" class="block text-sm font-medium text-gray-700">Email Address</label>
+                <div class="mt-1">
+                    <input type="email" name="email" id="email" value="{{ user.email }}" class="block w-full py-3 px-4 border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 border bg-gray-50">
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+                <a href="{% url 'home' %}" class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none transition">Cancel</a>
+                <button type="submit" class="bg-blue-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition">Save Changes</button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+{% else %}
+<!-- Landing Page Content -->
+<div class="flex-grow flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 py-16 w-full bg-gradient-to-br from-gray-50 via-gray-100 to-gray-200">
+    <div class="max-w-4xl w-full text-center space-y-8 animate-fade-in-down">
+        <h1 class="text-5xl sm:text-6xl md:text-7xl font-extrabold text-gray-900 tracking-tight drop-shadow-sm">
+            Make every <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">link</span> count.
+        </h1>
+        <p class="text-xl text-gray-600 max-w-2xl mx-auto font-medium">
+            A simple and powerful tool to shorten, manage, and track your links. Fast, secure, and entirely free.
+        </p>
+
+        <!-- URL Shortener Form -->
+        <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-2xl border border-gray-100 relative mt-12 transform transition-all hover:scale-[1.02] hover:shadow-3xl duration-500">
+            <div class="absolute -top-4 -left-4 w-20 h-20 bg-blue-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
+            <div class="absolute -bottom-4 -right-4 w-20 h-20 bg-indigo-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
+            <form action="{% url 'shorten' %}" method="post" class="flex flex-col sm:flex-row gap-4 relative z-10">
+                {% csrf_token %}
+                <div class="flex-grow">
+                    <label for="long_url" class="sr-only">Paste your long link here</label>
+                    <div class="relative rounded-2xl shadow-inner">
+                        <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
+                            <svg class="h-6 w-6 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <input type="url" name="long_url" id="long_url" class="focus:ring-blue-500 focus:border-blue-500 block w-full pl-14 pr-4 py-5 sm:text-lg border-2 border-transparent focus:bg-white rounded-2xl bg-gray-50 transition-all duration-300 shadow-sm" placeholder="Paste your long link here..." required>
+                    </div>
+                </div>
+                <button type="submit" class="w-full sm:w-auto flex-shrink-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold py-5 px-10 rounded-2xl shadow-lg hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all transform hover:-translate-y-1">
+                    Shorten It!
+                </button>
+            </form>
+
+            {% if short_url %}
+            <!-- Result Box -->
+            <div class="mt-8 p-6 bg-green-50 rounded-2xl border border-green-200 text-left transition-all animate-fade-in-down relative z-10">
+                <p class="text-sm font-bold text-green-800 uppercase tracking-wider mb-3">Success! Your shortened URL is ready:</p>
+                <div class="flex items-center justify-between bg-white border border-green-300 rounded-xl p-4 shadow-sm hover:shadow-md transition">
+                    <a href="{{ short_url }}" target="_blank" class="text-xl font-bold text-blue-600 hover:text-indigo-600 hover:underline truncate mr-4 transition-colors">
+                        {{ short_url }}
+                    </a>
+                    <button onclick="navigator.clipboard.writeText('{{ short_url }}'); alert('Copied!');" class="p-3 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors focus:outline-none" title="Copy to clipboard">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Features grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-20 text-left pb-16">
+            <div class="p-8 bg-white rounded-3xl shadow-lg border border-gray-100 hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 group">
+                <div class="w-14 h-14 inline-flex items-center justify-center rounded-2xl bg-blue-50 text-blue-600 mb-6 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all duration-500">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 mb-3">Lightning Fast</h3>
+                <p class="text-gray-500 leading-relaxed">Shorten your links in milliseconds and redirect your users instantly using an O(1) Redis memory cache.</p>
+            </div>
+            <div class="p-8 bg-white rounded-3xl shadow-lg border border-gray-100 hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 group">
+                <div class="w-14 h-14 inline-flex items-center justify-center rounded-2xl bg-green-50 text-green-600 mb-6 group-hover:scale-110 group-hover:bg-green-600 group-hover:text-white transition-all duration-500">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 mb-3">Track Clicks</h3>
+                <p class="text-gray-500 leading-relaxed">Get access to an advanced analytics dashboard. Track traffic trends chronologically without race-conditions.</p>
+            </div>
+            <div class="p-8 bg-white rounded-3xl shadow-lg border border-gray-100 hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 group">
+                <div class="w-14 h-14 inline-flex items-center justify-center rounded-2xl bg-purple-50 text-purple-600 mb-6 group-hover:scale-110 group-hover:bg-purple-600 group-hover:text-white transition-all duration-500">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 mb-3">Safe & Secure</h3>
+                <p class="text-gray-500 leading-relaxed">Built on Django and PostgreSQL. Your data is strictly containerized, scalable, and completely protected.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
